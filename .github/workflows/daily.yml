@@ -1,0 +1,33 @@
+name: Daily competitor check
+
+on:
+  schedule:
+    - cron: "0 4 * * *"   # every day 06:00 Cairo time
+  workflow_dispatch:        # "Run workflow" button for a manual run
+
+permissions:
+  contents: write
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Snapshot competitors and rebuild dashboard
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          SIMILARWEB_KEY: ${{ secrets.SIMILARWEB_KEY }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: python -m tracker.run
+      - name: Save results
+        run: |
+          git config user.name "tracker-bot"
+          git config user.email "tracker-bot@users.noreply.github.com"
+          git add data docs/data.json
+          git commit -m "Daily snapshot $(date +%F)" || echo "No changes"
+          git push
