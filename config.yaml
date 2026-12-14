@@ -1,0 +1,22 @@
+# Competitor Tracker settings
+
+currency: EGP
+
+# Conversion rates the dashboard uses for "sales from traffic" estimates
+conversion_rates: [0.01, 0.02, 0.03]
+
+# Stock and ads are checked daily. Traffic and followers once a week on this day
+# (0 = Monday ... 6 = Sunday)
+weekly_day: 0
+
+# Meta Ad Library country (two-letter code)
+ads_country: EG
+
+# Stock check: be gentle with their stores
+stock_check:
+  enabled: true
+  max_variants_per_store: 300   # skip the rest if a store is huge
+  delay_seconds: 1.0            # pause between requests
+
+# Competitors are kept in competitors.json, so they can be added and edited from the
+# dashboard's "Manage competitors" page (or by editing that file).
