@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitor tracker</title>
+<meta name="claude:search" content="A daily competitor-intelligence dashboard for ecommerce stores, by Tamim. Pick a competitor to see units sold yesterday and in the last 7 days, sales, best-selling products, which Meta ads sell which products, traffic-based sales at 1–3% conversion, launches, price changes, store apps and follower growth, and add or edit competitors on a Manage page. Sky-blue app header with tabs, big number cards, bar charts and tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--mute:light-dark(#53647a,#9fb3c8);--sky:light-dark(#4fb3e8,#14324f);--sky2:light-dark(#3a9fd6,#0f2740);--band:light-dark(#08182b,#eaf5ff);--acc:#ff7a1a;--line:light-dark(#e1e8ef,#22364d);--card:light-dark(#f3f7fa,#112238);--panel:light-dark(#ffffff,#0f1f33);--bar:#4fb3e8;--good:light-dark(#0f7b4a,#5fd39b);--bad:light-dark(#b93a06,#ff9a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:24px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:is(button,a,input,select,th):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8.5em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.app{background:var(--sky);color:var(--band)}
+.bar1{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding-top:16px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{flex:none}
+.logo b{font-family:Outfit;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.by{font-size:13px;font-weight:600;border:1.5px solid currentColor;border-radius:999px;padding:2px 10px;opacity:.9}
+.stamp{font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.demo{background:var(--acc);color:#1b0d00;font-weight:700;font-size:12px;border-radius:6px;padding:3px 9px}
+.stores{display:flex;gap:8px;overflow-x:auto;padding:18px 0 4px;scroll-snap-type:x mandatory}
+.stores button{flex:none;scroll-snap-align:start;border:2px solid currentColor;background:transparent;color:inherit;border-radius:12px;padding:8px 14px;min-height:48px;text-align:start;line-height:1.25}
+.stores button span{display:block;font-size:12px;opacity:.85}
+.stores button b{font-weight:700}
+.stores button[aria-pressed=true]{background:var(--band);color:var(--sky);border-color:var(--band)}
+.views{display:flex;gap:4px;overflow-x:auto;margin-top:14px}
+.views a{flex:none;color:inherit;text-decoration:none;font-weight:600;font-size:15px;padding:12px 14px;border-radius:10px 10px 0 0;min-height:44px}
+.views a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.views a:not([aria-current=page]):hover{background:var(--sky2)}
+</style>
+<header class="app">
+  <div class="wrap">
+    <div class="bar1">
+      <div class="logo">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="currentColor"/><rect x="7" y="18" width="5" height="9" rx="1.5" fill="#4fb3e8"/><rect x="14.5" y="12" width="5" height="15" rx="1.5" fill="#4fb3e8"/><rect x="22" y="7" width="5" height="20" rx="1.5" fill="#ff7a1a"/></svg>
+        <b>Competitor Tracker</b><span class="by">by Tamim</span>
+      </div>
+      <div class="stamp"><span id="demoTag"></span><span id="updated">Loading…</span></div>
+    </div>
+    <div class="stores" id="stores" role="group" aria-label="Choose a competitor"></div>
+    <nav class="views" id="views" aria-label="Sections"></nav>
+  </div>
+</header>
+
+<style>
+main.wrap{padding-top:28px;padding-bottom:40px}
+.view[hidden]{display:none}
+.head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.find{font-size:clamp(26px,3.6vw,40px);font-weight:600;max-width:26ch}
+.find b{box-shadow:inset 0 -.16em 0 var(--acc)}
+.note{font-size:13px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-bottom:28px}
+.kpi{background:var(--card);border-radius:14px;padding:16px 18px}
+.kpi .v{font-family:Outfit;font-size:40px;font-weight:700;line-height:1}
+.kpi .u{font-family:Outfit;font-size:20px;font-weight:600;margin-inline-start:4px}
+.kpi .l{font-weight:600;margin-top:8px}
+.kpi .s{font-size:13px;color:var(--mute);margin-top:2px}
+.kpi .up{color:var(--good);font-weight:700}.kpi .dn{color:var(--bad);font-weight:700}
+.kpi.main{background:var(--ink);color:var(--bg)}
+.kpi.main .s{color:inherit;opacity:.75}
+.kpi.main .up,.kpi.main .dn{color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--panel)}
+.panel h2{font-size:20px;margin-bottom:4px}
+.panel .sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.chart{width:100%;height:230px;display:block}
+.chart text{fill:var(--mute);font:12px Inter,sans-serif}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;display:none;z-index:9}
+.hb{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.hb .t{height:24px;background:var(--card);border-radius:5px;overflow:hidden}
+.hb .f{display:block;height:100%;background:var(--bar);border-radius:5px}
+.hb.me .f{background:var(--acc)}
+.hb .n{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:flex;gap:6px;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.mini{background:var(--card);border-radius:10px;padding:12px 14px}
+.mini .v{font-family:Outfit;font-size:24px;font-weight:700}
+.mini .l{font-size:13px;color:var(--mute)}
+.link{background:none;border:0;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:8px 0;min-height:44px}
+details.how{margin-top:20px;border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+details.how summary{font-weight:600;cursor:pointer;min-height:28px}
+details.how li{margin:6px 0}
+</style>
+<main class="wrap">
+
+<section class="view" id="v-overview">
+  <div class="head">
+    <h1 class="find" id="finding">Loading…</h1>
+    <div class="note">All numbers are estimated from stock and public data.</div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <div class="panel">
+      <h2>Sales per day</h2>
+      <p class="sub">Units sold each day, from the drop in their stock. Latest day in orange.</p>
+      <div class="seg" id="metricTabs"></div>
+      <svg class="chart" id="dayChart" role="img" aria-label="Sales per day"></svg>
+    </div>
+    <div class="panel">
+      <h2>Top 5 products, last 7 days</h2>
+      <p class="sub">Units sold.</p>
+      <div id="topProducts"></div>
+      <button class="link" data-go="products">See all products</button>
+    </div>
+    <div class="panel">
+      <h2>Ads selling the most</h2>
+      <p class="sub">Units sold in the last 7 days through each running ad (estimate).</p>
+      <div id="topAds"></div>
+      <button class="link" data-go="ads">See all ads</button>
+    </div>
+    <div class="panel">
+      <h2>All competitors, last 7 days</h2>
+      <p class="sub">Sales in <span class="cy"></span>. The one you're viewing is in orange.</p>
+      <div id="compare"></div>
+    </div>
+    <div class="panel" style="grid-column:1/-1">
+      <h2>Monthly sales from website visits</h2>
+      <p class="sub" id="trafficSub"></p>
+      <div class="cards3" id="trafficCards"></div>
+    </div>
+  </div>
+  <details class="how">
+    <summary>How these numbers are worked out</summary>
+    <ul>
+      <li><b>Units sold:</b> every morning the tracker checks how many of each product they have in stock. Yesterday's stock minus today's = units sold. It counts orders, so refused cash-on-delivery orders are included. On a day they restock a product, that day's sales for it are missed.</li>
+      <li><b>Sales (EGP):</b> units sold × the product's price on the site.</li>
+      <li><b>Sales from visits:</b> monthly visits × 1%, 2% or 3% of visitors buying × the typical product price. Checked once a week.</li>
+      <li><b>Ad sales:</b> each ad is matched to the product it links to. That product's sales are shared between its running ads.</li>
+      <li><b>“—”</b> means the store hides stock for that product, so its sales can't be counted.</li>
+    </ul>
+  </details>
+</section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.search{flex:1 1 220px;max-width:340px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;background:var(--bg);color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-weight:600;color:var(--mute);font-size:13px;padding:9px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+th[data-k]{cursor:pointer}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
+td.big{font-weight:700;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:5px;padding:2px 7px;margin:2px 4px 2px 0;background:var(--card)}
+.tag.hot{background:var(--acc);color:#1b0d00}
+.tag.cold{background:light-dark(#e6ebf0,#2a3b50);color:var(--mute)}
+.old{color:var(--mute);text-decoration:line-through;font-size:12px;margin-inline-start:4px}
+.pname{font-weight:600}
+.muted{color:var(--mute)}
+.vh{font-size:28px;margin-bottom:4px}
+.vsub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+</style>
+<section class="view" id="v-products" hidden>
+  <h2 class="vh">Products</h2>
+  <p class="vsub">Sorted by units sold in the last 7 days. Tap a column title to sort.</p>
+  <div class="tools"><input class="search" id="pSearch" type="search" placeholder="Search products" aria-label="Search products"><span id="prodFilters" style="display:contents"></span></div>
+  <div class="scroll"><table class="stack" id="prodTable"></table></div>
+</section>
+
+<section class="view" id="v-ads" hidden>
+  <h2 class="vh">Ads</h2>
+  <p class="vsub">Their Meta ads, which product each one sells, and how it's doing. Running 30+ days usually means it's profitable; 3+ copies means they're putting more money into it.</p>
+  <div class="tools" id="adFilters"></div>
+  <div class="scroll"><table class="stack" id="adTable"></table></div>
+</section>
+
+<style>
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:6.5em 8.5em minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.feed .k{font-size:12px;font-weight:700;border-radius:5px;padding:2px 8px;background:var(--card);justify-self:start}
+.feed .k.launch,.feed .k.ad_scale{background:var(--acc);color:#1b0d00}
+@media(max-width:600px){.feed li{grid-template-columns:1fr;gap:2px}}
+</style>
+<section class="view" id="v-changes" hidden>
+  <h2 class="vh">What changed</h2>
+  <p class="vsub">New products, price changes, sell-outs, ads started or stopped, and changes to their website — newest first.</p>
+  <div class="tools" id="evFilters"></div>
+  <ul class="feed" id="feed"></ul>
+</section>
+
+<section class="view" id="v-store" hidden>
+  <h2 class="vh">Store and social</h2>
+  <p class="vsub">Their website setup, checked daily, and followers, checked weekly.</p>
+  <div class="grid">
+    <div class="panel"><h2>Website setup</h2><p class="sub">What their store runs on.</p><div id="setupBox"></div></div>
+    <div class="panel"><h2>Followers</h2><p class="sub" id="follSub">Instagram and TikTok, week by week.</p><div class="cards3" id="follCards" style="margin-bottom:12px"></div><svg class="chart" id="follChart" role="img" aria-label="Followers over time"></svg></div>
+  </div>
+</section>
+
+<style>
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.form label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.form label small{font-weight:400;color:var(--mute)}
+.form input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;background:var(--bg);color:var(--ink)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:11px 18px;min-height:44px;font-weight:700}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn.warn{background:transparent;color:var(--bad);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.msg{border-radius:10px;padding:10px 14px;margin-top:14px;font-size:14px}
+.msg.ok{background:light-dark(#e3f6ec,#123526);color:var(--good)}
+.msg.err{background:light-dark(#fdece3,#3a1f12);color:var(--bad)}
+.msg.info{background:var(--card)}
+.clist{list-style:none;margin:0;padding:0}
+.clist li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.clist .who b{display:block}
+.clist .who span{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.steps li{margin:6px 0}
+</style>
+<section class="view" id="v-manage" hidden>
+  <h2 class="vh">Manage competitors</h2>
+  <p class="vsub">Add, edit or remove the stores you track. Changes are saved to your GitHub project and show up on the dashboard after the next check.</p>
+  <div class="grid">
+    <div class="panel">
+      <h2>Tracked stores</h2>
+      <p class="sub" id="ghState">Not connected.</p>
+      <ul class="clist" id="clist"></ul>
+      <div class="row"><button class="btn alt" id="addBtn">+ Add a competitor</button><button class="btn alt" id="runBtn" disabled>Run a check now</button></div>
+      <div id="listMsg"></div>
+    </div>
+    <div class="panel" id="formPanel" hidden>
+      <h2 id="formTitle">Add a competitor</h2>
+      <p class="sub">Only the name and website are required.</p>
+      <form id="cform" class="form">
+        <label>Store name<input name="name" required maxlength="60" placeholder="e.g. Glow Egypt"></label>
+        <label>Website<input name="url" required type="url" placeholder="https://store.com"></label>
+        <label>Facebook page ID <small>From the Ad Library link: the number after view_all_page_id=</small><input name="facebook_page_id" inputmode="numeric" placeholder="Optional"></label>
+        <label>Ad search word <small>If you don't have the page ID: their brand name</small><input name="ads_keyword" placeholder="Optional"></label>
+        <label>Instagram username<input name="instagram" placeholder="Optional, without @"></label>
+        <label>TikTok username<input name="tiktok" placeholder="Optional, without @"></label>
+        <label>Monthly visits <small>Only if you have no Similarweb key</small><input name="monthly_visits" type="number" min="0" placeholder="Optional"></label>
+      </form>
+      <div class="row"><button class="btn" id="saveBtn" form="cform" type="submit">Save</button><button class="btn alt" id="cancelBtn" type="button">Cancel</button></div>
+    </div>
+    <div class="panel">
+      <h2>Connect to GitHub</h2>
+      <p class="sub">Needed once on each computer, so this page can save changes.</p>
+      <ol class="steps">
+        <li>On GitHub: Settings → Developer settings → Fine-grained tokens → Generate new token.</li>
+        <li>Repository access: only this tracker's repository. Permissions: <b>Contents: Read and write</b> and <b>Actions: Read and write</b>.</li>
+        <li>Paste the token below. It is kept only in this browser.</li>
+      </ol>
+      <form id="ghForm" class="form">
+        <label>Repository <small>owner/name</small><input name="repo" id="ghRepo" placeholder="tamim/competitor-tracker" required></label>
+        <label>Token<input name="token" id="ghToken" type="password" autocomplete="off" placeholder="github_pat_…" required></label>
+      </form>
+      <div class="row"><button class="btn" form="ghForm" type="submit">Connect</button><button class="btn warn" id="ghOut" type="button" hidden>Disconnect</button></div>
+      <p class="note" style="margin-top:12px">Anyone using this browser can edit the tracked stores. Only connect on computers you trust, and give each employee their own token if they need to edit.</p>
+      <div id="ghMsg"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+</style>
+<footer><div class="wrap"><span>Competitor Tracker — built by Tamim</span><span>Estimates from public data, updated every morning.</span></div></footer>
+<div class="tip" id="tip"></div>
+
+<script id="embedded" type="application/json"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(v,d=0)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d});
+const short=v=>{if(v==null||isNaN(v))return'—';const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(1).replace(/\.0$/,'')+'M':a>=1e4?Math.round(v/1e3)+'k':a>=1e3?(v/1e3).toFixed(1).replace(/\.0$/,'')+'k':num(v)};
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:null;
+const dshort=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let D,cur=0,metric='units',pf='All',af='All',ef='All',sortKey='units_week',sortDir=-1,q='';
+const VIEWS=[['overview','Overview'],['products','Products'],['ads','Ads'],['changes','What changed'],['store','Store & social'],['manage','Manage competitors']];
+const tip=$('#tip');
+
+async function load(){
+  for(const f of ['data.json','demo-data.json']){
+    try{const r=await fetch(f,{cache:'no-store'});if(r.ok){const j=await r.json();if(j.competitors&&j.competitors.length)return j}}catch(e){}
+  }
+  try{return JSON.parse($('#embedded').textContent)}catch(e){return null}
+}
+
+function view(){
+  const v=(location.hash||'#overview').slice(1),ok=VIEWS.some(x=>x[0]===v)?v:'overview';
+  $('#views').innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}" ${k===ok?'aria-current="page"':''}>${l}</a>`).join('');
+  for(const [k] of VIEWS)$('#v-'+k).hidden=k!==ok;
+  $('#stores').style.display=ok==='manage'?'none':'';
+  if(ok==='manage')renderManage();
+  if(D){drawDay();drawFoll()}
+}
+
+function render(){
+  if(!D)return;
+  const C=D.competitors[cur],S=C.summary,cy=D.currency||'';
+  document.querySelectorAll('.cy').forEach(e=>e.textContent=cy);
+  $('#demoTag').innerHTML=D.demo?'<span class="demo">Demo data — fictional stores</span>':'';
+  $('#updated').textContent='Updated '+new Date(D.generated_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  $('#stores').innerHTML=D.competitors.map((c,i)=>`<button aria-pressed="${i===cur}" data-i="${i}"><b>${esc(c.name)}</b><span>${c.summary.units_week!=null?num(c.summary.units_week)+' sold · 7 days':'No sales data yet'}</span></button>`).join('');
+  const top=C.products.find(p=>p.units_week);
+  $('#finding').innerHTML=S.units_week!=null
+    ?`${esc(C.name)} sold <b>${num(S.units_week)} units</b> in the last 7 days${top?`. Top seller: ${esc(top.title)}`:''}.`
+    :`${esc(C.name)}: sales show up after the second daily check.`;
+  const ch=(a,b)=>a!=null&&b!=null&&b!==0?`<span class="${a>=b?'up':'dn'}">${a>=b?'▲':'▼'} ${Math.abs(Math.round((a-b)/b*100))}%</span> vs the 7 days before`:'';
+  const k=[
+    ['main',num(S.units_week),'units','Units sold','Last 7 days. '+ch(S.units_week,S.prev_units_week)],
+    ['',num(S.units_day),'units','Sold yesterday',''],
+    ['',S.revenue_week!=null?short(S.revenue_week):'—',cy,'Sales','Last 7 days. '+ch(S.revenue_week,S.prev_revenue_week)],
+    ['',num(S.active_ads),'','Ads running now',S.active_ads==null?'Add ads in Manage competitors':''],
+    ['',num(S.new_products),'','New products','Last 7 days. '+num(S.products)+' products on the site'],
+  ];
+  $('#kpis').innerHTML=k.map(x=>`<div class="kpi ${x[0]}"><div><span class="v">${esc(x[1])}</span>${x[1]!=='—'&&x[2]?`<span class="u">${esc(x[2])}</span>`:''}</div><div class="l">${x[3]}</div><div class="s">${x[4]}</div></div>`).join('');
+  if(C.error)$('#kpis').insertAdjacentHTML('afterend',`<p class="msg err">Couldn't read this store's products: ${esc(C.error)}</p>`);
+  renderTop(C);renderCompare();renderTraffic(C,cy);renderProducts();renderAds();renderFeed();renderStore(C,cy);
+  drawDay();drawFoll();
+}
+
+function hbars(rows,fmt,me){const mx=Math.max(1,...rows.map(r=>r.v||0));return rows.map(r=>`<div class="hb ${r.me?'me':''}"><span class="nm" title="${esc(r.n)}">${esc(r.n)}</span><span class="t"><span class="f" style="width:${(r.v||0)/mx*100}%"></span></span><span class="n">${fmt(r.v)}</span></div>`).join('')}
+function renderTop(C){
+  const p=C.products.filter(p=>p.units_week).slice(0,5);
+  $('#topProducts').innerHTML=p.length?hbars(p.map(x=>({n:x.title,v:x.units_week})),v=>num(v)+' sold'):'<p class="muted">No sales counted yet.</p>';
+  const a=C.ads.filter(a=>a.active&&a.est_units_week).sort((x,y)=>y.est_units_week-x.est_units_week).slice(0,5);
+  $('#topAds').innerHTML=a.length?hbars(a.map(x=>({n:(x.title||x.product_title||'Ad')+(x.copies>1?` (${x.copies} copies)`:''),v:x.est_units_week})),v=>num(v)+' sold'):'<p class="muted">No ad data yet.</p>';
+}
+function renderCompare(){
+  const rows=D.competitors.map((c,i)=>({n:c.name,v:c.summary.revenue_week,me:i===cur})).sort((a,b)=>(b.v||0)-(a.v||0));
+  $('#compare').innerHTML=hbars(rows,v=>v!=null?short(v):'—');
+}
+function renderTraffic(C,cy){
+  const S=C.summary;
+  if(!S.traffic){$('#trafficSub').textContent='No visit numbers for this store yet. Add their monthly visits in Manage competitors, or a Similarweb key.';$('#trafficCards').innerHTML='';return}
+  $('#trafficSub').textContent=`${num(S.visits_month)} visits a month × share of visitors who buy × ${cy} ${num(S.aov)} typical price.`;
+  $('#trafficCards').innerHTML=S.traffic.map(t=>`<div class="mini"><div class="l">If ${Math.round(t.rate*100)}% of visitors buy</div><div class="v">${esc(cy)} ${short(t.revenue_month)}</div><div class="l">${num(t.orders_month)} orders a month</div></div>`).join('')
+   +(S.revenue_week!=null?`<div class="mini" style="outline:2px solid var(--acc)"><div class="l">From their stock (last 7 days × 4.3)</div><div class="v">${esc(cy)} ${short(S.revenue_week*4.33)}</div><div class="l">to compare with</div></div>`:'');
+}
+
+const PF=['All','Best seller','Sells out often','Not selling','New','Has ads'];
+function renderProducts(){
+  const C=D.competitors[cur];
+  $('#prodFilters').innerHTML=PF.map(f=>`<button class="chip" aria-pressed="${f===pf}" data-pf="${f}">${f}</button>`).join('');
+  let rows=C.products.filter(p=>(pf==='All'||(pf==='Has ads'?p.active_ads>0:pf==='New'?p.tags.some(t=>t.startsWith('New')||t.startsWith('Testing')):p.tags.includes(pf==='Not selling'?'Dead stock':pf)))&&(!q||(p.title||'').toLowerCase().includes(q)));
+  rows=[...rows].sort((a,b)=>{const x=a[sortKey],y=b[sortKey];if(typeof x==='string'||typeof y==='string')return sortDir*String(x??'').localeCompare(String(y??''));return sortDir*((x??-1)-(y??-1))});
+  const cols=[['title','Product'],['price','Price','n'],['units_day','Sold yesterday','n'],['units_week','Sold, 7 days','n'],['revenue_week','Sales, 7 days','n'],['stock','In stock','n'],['active_ads','Ads running','n'],[null,'Notes']];
+  $('#prodTable').innerHTML=`<thead><tr>${cols.map(c=>`<th class="${c[2]||''}" ${c[0]?`data-k="${c[0]}" tabindex="0" aria-sort="${sortKey===c[0]?(sortDir>0?'ascending':'descending'):'none'}"`:''}>${c[1]}${sortKey===c[0]?(sortDir>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>`+
+  (rows.length?rows.map(p=>`<tr><td><span class="pname">${esc(p.title)}</span></td>
+   <td class="n">${num(p.price)}${p.old_price!=null?`<span class="old">${num(p.old_price)}</span>`:''}</td>
+   <td class="n">${num(p.units_day)}</td><td class="n big">${num(p.units_week)}</td><td class="n">${p.revenue_week!=null?short(p.revenue_week):'—'}</td>
+   <td class="n">${p.tracked?num(p.stock):'—'}</td>
+   <td class="n">${p.active_ads||''}${p.ad_copies>p.active_ads?` <span class="muted">(${p.ad_copies} copies)</span>`:''}</td>
+   <td>${p.tags.map(t=>`<span class="tag ${/Best|often|Testing/.test(t)?'hot':t==='Dead stock'?'cold':''}">${esc(t==='Dead stock'?'Not selling':t)}</span>`).join('')}</td></tr>`).join('')
+   :`<tr><td colspan="8" class="muted">No products match.</td></tr>`)+'</tbody>';
+}
+
+const AF=['All','Running','Scaling','Likely winner','Testing','Stopped'];
+function renderAds(){
+  const C=D.competitors[cur];
+  $('#adFilters').innerHTML=AF.map(f=>`<button class="chip" aria-pressed="${f===af}" data-af="${f}">${f}</button>`).join('');
+  if(C.summary.active_ads==null){$('#adTable').innerHTML='<tbody><tr><td class="muted">No ad data for this store. Add its Facebook page ID in Manage competitors, and a SerpApi key.</td></tr></tbody>';return}
+  const rows=C.ads.filter(a=>af==='All'||(af==='Running'?a.active:af==='Stopped'?!a.active:a.status===af));
+  $('#adTable').innerHTML=`<thead><tr><th>Ad</th><th>Sells</th><th>Status</th><th class="n">Running for</th><th class="n">Copies</th><th class="n">Sold through it, 7 days</th><th></th></tr></thead><tbody>`+
+  (rows.length?rows.map(a=>{const u=safeUrl(a.url);return `<tr><td><span class="pname">${esc(a.title||'(no headline)')}</span><br><span class="muted">${esc((a.body||'').slice(0,90))}</span></td>
+   <td>${a.product_title?esc(a.product_title):'<span class="muted">Not matched</span>'}</td>
+   <td><span class="tag ${/Scaling|winner/.test(a.status)?'hot':/failed/.test(a.status)?'cold':''}">${esc(a.status)}</span>${a.new_this_week?'<span class="tag">New</span>':''}</td>
+   <td class="n">${a.days!=null?num(a.days)+' days':'—'}</td><td class="n">${num(a.copies)}</td><td class="n big">${a.est_units_week!=null?num(a.est_units_week):'—'}</td>
+   <td>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">View ad</a>`:''}</td></tr>`}).join('')
+   :'<tr><td colspan="7" class="muted">No ads match.</td></tr>')+'</tbody>';
+}
+
+const EK={All:null,'New products':['launch','removed'],Prices:['price','discount'],'Sold out':['soldout'],Ads:['ad_new','ad_stop','ad_scale'],'Website & offers':['setup','offer']};
+const EL={launch:'New product',removed:'Removed',price:'Price',discount:'Discount',soldout:'Sold out',ad_new:'New ad',ad_stop:'Ad stopped',ad_scale:'Ad scaling',setup:'Website',offer:'Offer'};
+function renderFeed(){
+  const C=D.competitors[cur];
+  $('#evFilters').innerHTML=Object.keys(EK).map(f=>`<button class="chip" aria-pressed="${f===ef}" data-ef="${f}">${f}</button>`).join('');
+  const ev=(C.events||[]).filter(e=>!EK[ef]||EK[ef].includes(e.kind)).slice(0,80);
+  $('#feed').innerHTML=ev.length?ev.map(e=>`<li><span class="muted">${esc(dshort(e.date))}</span><span class="k ${esc(e.kind)}">${esc(EL[e.kind]||e.kind)}</span><span>${esc(e.text)}</span></li>`).join(''):'<li class="muted">Nothing yet — changes show up from the second daily check.</li>';
+}
+
+function renderStore(C,cy){
+  const s=C.setup||{},S=C.summary;
+  $('#setupBox').innerHTML=`<div class="cards3" style="margin-bottom:14px"><div class="mini"><div class="l">Theme</div><div class="v" style="font-size:20px">${esc(s.theme||'Unknown')}</div></div>
+   <div class="mini"><div class="l">Free shipping from</div><div class="v" style="font-size:20px">${s.free_shipping_threshold!=null?esc(cy)+' '+num(s.free_shipping_threshold):'Not shown'}</div></div></div>
+   <div class="muted" style="font-size:14px">Apps and tracking pixels</div><div>${(s.apps||[]).map(a=>`<span class="tag">${esc(a)}</span>`).join('')||'<span class="muted">None found</span>'}</div>
+   <div class="muted" style="font-size:14px;margin-top:10px">Offers on the website</div><div>${(s.offers||[]).map(a=>`<span class="tag">${esc(a)}</span>`).join('')||'<span class="muted">None found</span>'}</div>`;
+  const g=v=>v!=null?`${v>=0?'+':''}${num(v)} this week`:'';
+  $('#follCards').innerHTML=`<div class="mini"><div class="l">Instagram</div><div class="v">${short(S.instagram)}</div><div class="l">${g(S.instagram_growth)}</div></div><div class="mini"><div class="l">TikTok</div><div class="v">${short(S.tiktok)}</div><div class="l">${g(S.tiktok_growth)}</div></div>`;
+}
+
+function axes(W,H,pad,mx,fmt){let g='';for(let i=0;i<=3;i++){const v=mx*i/3,y=H-pad.b-(H-pad.t-pad.b)*i/3;g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pad.l-6}" y="${y+4}" text-anchor="end">${esc(fmt(v))}</text>`}return g}
+
+function drawDay(){
+  const svg=$('#dayChart');if(!svg.clientWidth)return;
+  const C=D.competitors[cur],W=svg.clientWidth,H=230,pad={t:10,r:6,b:26,l:46};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const pts=C.series.slice(1).slice(-45),key=metric;
+  const mx=Math.max(1,...pts.map(p=>p[key]||0))*1.1,bw=(W-pad.l-pad.r)/Math.max(pts.length,1);
+  let s=axes(W,H,pad,mx,short);
+  const st=Math.max(1,Math.ceil(pts.length/(W/70)));
+  pts.forEach((p,i)=>{const v=p[key]||0,h=(H-pad.t-pad.b)*v/mx,x=pad.l+i*bw+bw*.1,last=i===pts.length-1;
+    s+=`<rect x="${x}" y="${H-pad.b-h}" width="${bw*.8}" height="${h}" rx="2" fill="${last?'var(--acc)':'var(--bar)'}" data-t="${esc(dshort(p.date))}: ${esc(key==='revenue'?(D.currency+' '+num(v)):num(v)+' units sold')}"/>`;
+    if((i%st===0&&pts.length-1-i>=st)||last)s+=`<text x="${last?x+bw*.8:x+bw*.4}" y="${H-7}" text-anchor="${last?'end':'middle'}">${esc(dshort(p.date))}</text>`});
+  if(!pts.length)s+=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Shows up after the second daily check</text>`;
+  svg.innerHTML=s;
+  $('#metricTabs').innerHTML=[['units','Units sold'],['revenue','Sales ('+esc(D.currency)+')']].map(m=>`<button class="chip" aria-pressed="${metric===m[0]}" data-m="${m[0]}">${m[1]}</button>`).join('');
+}
+
+function drawFoll(){
+  const svg=$('#follChart');if(!svg.clientWidth)return;
+  const C=D.competitors[cur],W=svg.clientWidth,H=230,pad={t:10,r:74,b:26,l:46};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const ser=[['instagram','Instagram','var(--bar)'],['tiktok','TikTok','var(--acc)']].filter(k=>C.series.some(p=>p[k[0]]!=null));
+  if(!ser.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">No follower data yet</text>`;return}
+  const pts=C.series,mx=Math.max(1,...pts.flatMap(p=>ser.map(k=>p[k[0]]||0)))*1.1,n=pts.length,xs=i=>pad.l+(W-pad.l-pad.r)*(n>1?i/(n-1):.5),ys=v=>H-pad.b-(H-pad.t-pad.b)*v/mx;
+  let s=axes(W,H,pad,mx,short);
+  ser.forEach(([k,lab,col])=>{const ok=pts.map((p,i)=>[p[k],i]).filter(a=>a[0]!=null);
+    s+=`<polyline fill="none" stroke="${col}" stroke-width="3" points="${ok.map(([v,i])=>xs(i)+','+ys(v)).join(' ')}"/>`;
+    ok.forEach(([v,i])=>s+=`<circle cx="${xs(i)}" cy="${ys(v)}" r="5" fill="${col}" data-t="${esc(lab)} ${esc(dshort(pts[i].date))}: ${num(v)}"/>`);
+    const l=ok[ok.length-1];if(l)s+=`<text x="${xs(l[1])+8}" y="${ys(l[0])+4}" style="fill:var(--ink);font-weight:600">${lab}</text>`});
+  [0,n-1].forEach(i=>s+=`<text x="${xs(i)}" y="${H-7}" text-anchor="${i?'end':'start'}">${esc(dshort(pts[i].date))}</text>`);
+  svg.innerHTML=s;
+}
+
+/* ---------- Manage competitors (saves competitors.json to GitHub) ---------- */
+const GH={repo:store.get('ct-repo')||guessRepo(),token:store.get('ct-token')||'',list:null,sha:null,edit:-1};
+function guessRepo(){const h=location.hostname.match(/^([^.]+)\.github\.io$/);const p=location.pathname.split('/').filter(Boolean)[0];return h&&p?h[1]+'/'+p:''}
+const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+async function gh(path,opt={}){
+  const r=await fetch('https://api.github.com/repos/'+GH.repo+path,{...opt,headers:{Authorization:'Bearer '+GH.token,Accept:'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(!r.ok&&r.status!==204){let m='';try{m=(await r.json()).message}catch(e){}throw new Error(r.status===401?'The token was not accepted.':r.status===404?'Repository or file not found — check the name and the token\'s access.':r.status===403?'The token is missing a permission ('+m+').':m||('GitHub error '+r.status))}
+  return r.status===204?null:r.json();
+}
+function msg(el,kind,text){$(el).innerHTML=text?`<p class="msg ${kind}">${esc(text)}</p>`:''}
+async function fetchList(){
+  const f=await gh('/contents/competitors.json');GH.sha=f.sha;GH.list=JSON.parse(b64d(f.content));
+}
+async function renderManage(){
+  $('#ghRepo').value=GH.repo;$('#ghOut').hidden=!GH.token;$('#runBtn').disabled=!GH.token;
+  if(!GH.token){
+    $('#ghState').textContent='Not connected — connect to GitHub to make changes. Showing the stores on this dashboard:';
+    const names=D?D.competitors.map(c=>({name:c.name,url:c.url})):[];
+    $('#clist').innerHTML=names.map(c=>`<li><div class="who"><b>${esc(c.name)}</b><span>${esc(c.url)}</span></div></li>`).join('')||'<li class="muted">None yet.</li>';
+    $('#addBtn').disabled=true;return;
+  }
+  $('#addBtn').disabled=false;
+  if(!GH.list){$('#ghState').textContent='Loading from '+GH.repo+'…';try{await fetchList()}catch(e){$('#ghState').textContent='';msg('#listMsg','err',e.message);return}}
+  $('#ghState').textContent=`Connected to ${GH.repo}. ${GH.list.length} store${GH.list.length===1?'':'s'} tracked.`;
+  $('#clist').innerHTML=GH.list.map((c,i)=>`<li><div class="who"><b>${esc(c.name)}</b><span>${esc(c.url)}${c.instagram?' · IG @'+esc(c.instagram):''}${c.facebook_page_id||c.ads_keyword?' · ads on':''}</span></div><div class="row" style="margin:0"><button class="btn alt" data-edit="${i}">Edit</button><button class="btn warn" data-del="${i}">Remove</button></div></li>`).join('')||'<li class="muted">No stores yet — add one.</li>';
+}
+function openForm(i){
+  GH.edit=i;const c=i>=0?GH.list[i]:{};const f=$('#cform');
+  for(const el of f.elements)if(el.name)el.value=c[el.name]??'';
+  $('#formTitle').textContent=i>=0?'Edit '+(c.name||''):'Add a competitor';
+  $('#formPanel').hidden=false;f.elements.name.focus();
+}
+async function save(list,what){
+  const body=JSON.stringify({message:what,content:b64e(JSON.stringify(list,null,2)+'\n'),sha:GH.sha});
+  const r=await gh('/contents/competitors.json',{method:'PUT',body});GH.sha=r.content.sha;GH.list=list;
+}
+$('#cform').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,c={};
+  for(const el of f.elements)if(el.name)c[el.name]=el.value.trim();
+  c.url=c.url.replace(/\/+$/,'');c.instagram=c.instagram.replace(/^@/,'');c.tiktok=c.tiktok.replace(/^@/,'');
+  c.monthly_visits=c.monthly_visits===''?null:Number(c.monthly_visits);
+  if(!/^https?:\/\/[^\s]+\.[^\s]+/.test(c.url)){msg('#listMsg','err','Website should look like https://store.com');return}
+  const list=[...GH.list];const editing=GH.edit>=0;editing?list[GH.edit]={...list[GH.edit],...c}:list.push(c);
+  $('#saveBtn').disabled=true;
+  try{await fetchList();if(editing&&!GH.list[GH.edit])throw new Error('The list changed — reload and try again.');
+    const fresh=[...GH.list];editing?fresh[GH.edit]={...fresh[GH.edit],...c}:fresh.push(c);
+    await save(fresh,(editing?'Edit ':'Add ')+c.name);
+    $('#formPanel').hidden=true;msg('#listMsg','ok',`Saved ${c.name}. It shows on the dashboard after the next check (every morning at 6:00), or press “Run a check now” — it takes about 5–15 minutes.`);renderManage()}
+  catch(err){msg('#listMsg','err',err.message)}
+  $('#saveBtn').disabled=false;
+});
+$('#ghForm').addEventListener('submit',async e=>{
+  e.preventDefault();GH.repo=$('#ghRepo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');GH.token=$('#ghToken').value.trim();GH.list=null;
+  try{await fetchList();store.set('ct-repo',GH.repo);store.set('ct-token',GH.token);$('#ghToken').value='';msg('#ghMsg','ok','Connected.');renderManage()}
+  catch(err){GH.token='';msg('#ghMsg','err',err.message+(location.hostname.endsWith('claude.ai')||location.protocol==='file:'?' (This preview can\'t reach GitHub — use your dashboard link.)':''))}
+});
+$('#ghOut').addEventListener('click',()=>{store.set('ct-token',null);GH.token='';GH.list=null;msg('#ghMsg','info','Disconnected from this browser.');renderManage()});
+$('#addBtn').addEventListener('click',()=>openForm(-1));
+$('#cancelBtn').addEventListener('click',()=>{$('#formPanel').hidden=true});
+$('#runBtn').addEventListener('click',async()=>{
+  $('#runBtn').disabled=true;
+  try{await gh('/actions/workflows/daily.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main'})});msg('#listMsg','ok','Check started. Refresh this page in about 5–15 minutes.')}
+  catch(err){msg('#listMsg','err',err.message)}
+  setTimeout(()=>{$('#runBtn').disabled=!GH.token},20000);
+});
+let pendingDel=-1;
+$('#clist').addEventListener('click',async e=>{
+  const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
+  if(ed)openForm(+ed.dataset.edit);
+  if(dl){const i=+dl.dataset.del;
+    if(pendingDel!==i){pendingDel=i;dl.textContent='Tap again to remove';setTimeout(()=>{if(pendingDel===i){pendingDel=-1;dl.textContent='Remove'}},4000);return}
+    pendingDel=-1;const name=GH.list[i].name;
+    try{await fetchList();const list=GH.list.filter((c,j)=>!(j===i&&c.name===name));await save(list,'Remove '+name);msg('#listMsg','ok',`Removed ${name}. Its history is kept.`);renderManage()}
+    catch(err){msg('#listMsg','err',err.message)}}
+});
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.i!=null){cur=+b.dataset.i;store.set('ct-cur',cur);render()}
+  else if(b.dataset.m){metric=b.dataset.m;drawDay()}
+  else if(b.dataset.pf){pf=b.dataset.pf;renderProducts()}
+  else if(b.dataset.af){af=b.dataset.af;renderAds()}
+  else if(b.dataset.ef){ef=b.dataset.ef;renderFeed()}
+  else if(b.dataset.go){location.hash=b.dataset.go}
+});
+const sortBy=th=>{sortDir=sortKey===th.dataset.k?-sortDir:-1;sortKey=th.dataset.k;renderProducts()};
+$('#prodTable').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(th)sortBy(th)});
+$('#prodTable').addEventListener('keydown',e=>{const th=e.target.closest('th[data-k]');if(th&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sortBy(th)}});
+$('#pSearch').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();renderProducts()});
+document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-t]');if(t){tip.textContent=t.dataset.t;tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY-36)+'px'}else tip.style.display='none'});
+addEventListener('hashchange',view);
+const ro=new ResizeObserver(()=>{if(D){drawDay();drawFoll()}});ro.observe($('main'));
+
+view();
+load().then(d=>{
+  if(!d||!d.competitors||!d.competitors.length){$('#finding').textContent='No data yet — add competitors in Manage competitors, then run a check.';$('#updated').textContent='';return}
+  D=d;const s=+store.get('ct-cur');if(s>=0&&s<D.competitors.length)cur=s;
+  render();if(location.hash==='#manage')renderManage();
+});
+}
+</script>
+</body>
+</html>
